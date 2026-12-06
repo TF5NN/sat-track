@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { test } from 'node:test';
-import { frame, ground, line, project, trackRuns } from '../src/lib/panorama.ts';
+import { directionAt, frame, ground, line, project, trackRuns, zoomedTo } from '../src/lib/panorama.ts';
 import { moonPosition, moonVector, sunDirection, sunPosition } from '../src/lib/sky.ts';
 
 const DEG = 180 / Math.PI;
@@ -59,4 +59,20 @@ test('the ground and the hidden part of a pass follow the terrain', () => {
     trackRuns(camera, f, track, wall).map((r) => r.hidden),
     [true, false],
   );
+});
+
+test('zooming keeps what is under the fingers where it is', () => {
+  const camera = { yaw: 200, pitch: 12, field: 110 },
+    target = { az: 205, el: 1 };
+  const zoomed = zoomedTo(camera, 400, 300, 30, target, 250, 200);
+  const [x, y] = project(zoomed, frame(400, 300, 30), target.az, target.el);
+  assert(Math.abs(x - 250) < 0.5 && Math.abs(y - 200) < 0.5, `landed at ${x}, ${y}`);
+  assert.equal(zoomed.field, 30);
+  assert(zoomed.pitch < camera.pitch, 'zooming in on the skyline brings the view down to it');
+  assert.equal(zoomedTo(camera, 400, 300, 5, target, 200, 150).field, 20, 'no closer than 20 degrees across');
+  // directionAt is the reverse of project
+  const f = frame(400, 300, 60),
+    c = { yaw: 30, pitch: -10, field: 60 },
+    d = directionAt(c, f, ...project(c, f, 50, 4));
+  assert(Math.abs(d.az - 50) < 1e-6 && Math.abs(d.el - 4) < 1e-6);
 });
