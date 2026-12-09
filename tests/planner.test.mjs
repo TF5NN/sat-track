@@ -23,8 +23,8 @@ const result = predict(elements, catalog, defaultStation, start, 72);
 assert(result.passes.length > 200);
 assert.deepEqual(
   result.unavailable,
-  [100470, 101101],
-  'JAMX01 and SO-131 have no TLE in the 10 Nov fixture: hidden rather than guessed',
+  [67287, 100470, 101101],
+  'Luča-1, JAMX01 and SO-131 have no TLE in the 10 Nov fixture: hidden rather than guessed',
 );
 for (const p of result.passes) {
   assert(p.aos.time < p.peak.time && p.peak.time < p.los.time);

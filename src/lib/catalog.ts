@@ -360,6 +360,7 @@ export const catalog: Satellite[] = [
       ['rs57', 'RS57S', 'Monitor-4', 57182, 436.08, 'Robot 36'],
       ['rs58', 'RS58S', 'Monitor-3', 57180, 435.29, 'Robot 36'],
       ['rs83-sstv', 'RS83S', 'Lobachevsky', 67284, 436.32, 'SSTV'],
+      ['rs90-sstv', 'RS90S', 'Luča-1', 67287, 437.18, 'Robot 36'],
       ['jamx-sstv', 'JAMX01', 'JAMX01', 100470, 435.175, 'Robot 36'],
     ] as const
   ).map(([id, name, subtitle, norad, down, format]): Satellite => ({
