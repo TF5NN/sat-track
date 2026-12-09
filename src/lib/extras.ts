@@ -247,11 +247,14 @@ export const extraLinks: ExtraLink[] = [
     satnogs: 'hBwj8ryoewn4XDny9bkN7a',
   },
   {
+    // AMSAT files this under SSDV, but the linked SatNOGS transmitter is GMSK telemetry and no
+    // SSDV reception has been reported (checked 9 Dec 2026). Its pictures are analog Robot 36
+    // SSTV during events, listed in catalog.ts as rs90-sstv. The AMSAT name is kept for reports.
     id: 'x-rs90s-ssdv',
     amsat: 'RS90S_[SSDV]',
     name: 'RS90S',
-    label: 'SSDV',
-    mode: 'SSDV',
+    label: 'TLM',
+    mode: 'Telemetry',
     norad: 67287,
     satnogs: 'i7REYyGpZWS3hUnJa2X8ro',
   },
