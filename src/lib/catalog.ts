@@ -24,8 +24,10 @@ export type Satellite = {
   event?: { start: string; end: string };
   // Separate short transmission windows inside the event, when the operator schedules single passes.
   slots?: { start: string; end: string }[];
-  // A caveat about the event's schedule (such as an assumed time zone), shown wherever the event is.
+  // A caveat about the event's schedule (such as an assumed time zone), shown in the guide, the pass
+  // details and the sources notes. The banner shows eventBrief, its one-line version, instead.
   eventNote?: string;
+  eventBrief?: string;
   blackout?: { start: string; end: string };
   amsat?: string; // this service's name on AMSAT's status page, for reception reports
 };
@@ -74,6 +76,7 @@ const jamxEvent: Partial<Satellite> = {
   condition: 'Scheduled SSTV windows · 10–26 Dec',
   eventNote:
     'The schedule gives no time zone. We read it as Beijing time (UTC+8): a forum reply says so, and only then does each window open as JAMX01 rises over Shanghai, with the posted peak elevations. The windows are passes over Shanghai, so only stations in East Asia are in range.',
+  eventBrief: 'Times assume Beijing time; the operator didn’t say. Details in the satellite guide.',
   source: 'https://community.libre.space/t/jamx01-december-2026-transmission/15740',
 };
 const sstvEvents: Record<string, Partial<Satellite>> = { 'jamx-sstv': jamxEvent };

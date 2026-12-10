@@ -41,7 +41,7 @@ export default function EventBanner({ events, hours, now, activity, onShow }: Pr
               {heard && heard.total > 0
                 ? ` · ${heard.percent}% of ${heard.total} AMSAT reports heard it`
                 : ''}
-              . Receive only.{sat.eventNote ? ` ${sat.eventNote}` : ''}
+              . Receive only.{sat.eventBrief ? ` ${sat.eventBrief}` : ''}
             </span>
             <button onClick={() => onShow(sat)}>Show passes</button>
           </div>
