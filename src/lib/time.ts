@@ -39,6 +39,9 @@ export const dateYear = (t: number) =>
   });
 export const span = (w: { start: string; end: string }) =>
   `${utcDate(Date.parse(w.start))} ${utcTime(Date.parse(w.start))}–${utcDate(Date.parse(w.end))} ${utcTime(Date.parse(w.end))} UTC`;
+/** A short window within one day, as "12 Dec 03:12–03:25" (UTC). */
+export const slotSpan = (w: { start: string; end: string }) =>
+  `${utcDate(Date.parse(w.start))} ${utcTime(Date.parse(w.start))}–${utcTime(Date.parse(w.end))}`;
 export const until = (t: number, now: number) =>
   t <= now
     ? 'In progress'

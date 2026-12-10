@@ -22,6 +22,10 @@ export type Satellite = {
   daylight?: boolean;
   uncertain?: boolean;
   event?: { start: string; end: string };
+  // Separate short transmission windows inside the event, when the operator schedules single passes.
+  slots?: { start: string; end: string }[];
+  // A caveat about the event's schedule (such as an assumed time zone), shown wherever the event is.
+  eventNote?: string;
   blackout?: { start: string; end: string };
   amsat?: string; // this service's name on AMSAT's status page, for reception reports
 };
@@ -46,7 +50,33 @@ export const sources = {
     'https://www.verotelecom.com/Topics/How-to-Track-Satellites-with-VGC-VR-N76-VR-N7600-A-Complete-SATCOM-Guide-tp30129.html',
 };
 const issEvent = { start: '2026-11-09T17:45:00Z', end: '2026-11-16T08:15:00Z' };
-const sstvEvents: Record<string, { start: string; end: string }> = {};
+// JAMX01 SSTV schedule for December 2026, posted 9 Dec 2026 by BY7070SWL on the Libre Space forum
+// from the operator's WeChat article; CW beacon days left out. The schedule gives no time zone. The
+// times below are as posted, read as Beijing time (+08:00): a forum reply says so, and only then does
+// each window open within seconds of JAMX01 rising over Shanghai, with the posted peak elevations.
+// Outside these windows JAMX01 shows no passes: remove this block once the last window has ended
+// (26 Dec 2026, 02:48 UTC).
+const jamxSlots = (
+  [
+    ['10', '09:56:26', '10:09:46'],
+    ['12', '11:12:04', '11:25:24'],
+    ['15', '10:43:50', '10:57:10'],
+    ['17', '10:25:08', '10:38:28'],
+    ['19', '10:06:32', '10:19:52'],
+    ['22', '11:12:47', '11:26:07'],
+    ['24', '10:53:46', '11:07:06'],
+    ['26', '10:34:51', '10:48:11'],
+  ] as const
+).map(([day, from, to]) => ({ start: `2026-12-${day}T${from}+08:00`, end: `2026-12-${day}T${to}+08:00` }));
+const jamxEvent: Partial<Satellite> = {
+  event: { start: jamxSlots[0].start, end: jamxSlots[jamxSlots.length - 1].end },
+  slots: jamxSlots,
+  condition: 'Scheduled SSTV windows · 10–26 Dec',
+  eventNote:
+    'The schedule gives no time zone. We read it as Beijing time (UTC+8): a forum reply says so, and only then does each window open as JAMX01 rises over Shanghai, with the posted peak elevations. The windows are passes over Shanghai, so only stations in East Asia are in range.',
+  source: 'https://community.libre.space/t/jamx01-december-2026-transmission/15740',
+};
+const sstvEvents: Record<string, Partial<Satellite>> = { 'jamx-sstv': jamxEvent };
 export const catalog: Satellite[] = [
   {
     id: 'so50',
@@ -362,7 +392,6 @@ export const catalog: Satellite[] = [
     ] as const
   ).map(([id, name, subtitle, norad, down, format]): Satellite => ({
     id,
-    ...(sstvEvents[id] ? { event: sstvEvents[id] } : {}),
     amsat: `${name}_[SSTV]`,
     name,
     subtitle: `${subtitle} · ${format}`,
@@ -375,6 +404,8 @@ export const catalog: Satellite[] = [
     condition: 'Intermittent · check image schedule',
     notes: `Receive FM audio with an SSTV decoder; ${format === 'SSTV' ? 'use the mode announced for the event' : `select ${format}`}. Images are sent during activations, not every pass. Digital telemetry on the same channel is not an SSTV image.`,
     source: sources.images,
+    // A dated event (see sstvEvents above) adds its window and may replace condition and source.
+    ...sstvEvents[id],
   })),
   {
     id: 'rs83-fm',
@@ -407,11 +438,12 @@ export const catalog: Satellite[] = [
     up: 145.925,
     down: 436.888,
     tone: 'None',
-    condition: 'FM repeater · check reports',
     // AMSAT-EA keeps Wednesdays for digital modes from 25 Nov 2026 (EB1AO, 18 Nov 2026, quoted in
-    // ANS-340, 6 Dec 2026). No hours or time zone given, so Wednesday passes are not hidden.
+    // ANS-340, 6 Dec 2026). No hours or time zone given, so Wednesday passes are not hidden; the
+    // owner chose a note over hiding them (10 Dec 2026).
+    condition: 'FM repeater · digital modes only on Wednesdays',
     notes:
-      'PocketQube launched 1 Oct 2026, designated SO-131 on 15 Nov 2026. No uplink tone. Wednesdays are reserved for digital modes: avoid FM voice then. Keep calls short and listen before calling.',
+      'PocketQube launched 1 Oct 2026, designated SO-131 on 15 Nov 2026. No uplink tone. Wednesdays are reserved for digital modes: it can still be worked then, but with digital modes, not FM voice. Keep calls short and listen before calling.',
     source: 'https://db.satnogs.org/satellite/AZNB-1972-1511-6151-8557',
   },
 ];

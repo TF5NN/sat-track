@@ -382,6 +382,7 @@ export default function PassDetail({
             <p>
               Scheduled opportunity:{' '}
               {pass.windows.map((w) => time(w[0], true) + '–' + time(w[1], true)).join(', ')} {zoneName()}.
+              {pass.sat.eventNote ? ` ${pass.sat.eventNote}` : ''}
             </p>
           )}
           <a href={pass.sat.source} target="_blank" rel="noreferrer">

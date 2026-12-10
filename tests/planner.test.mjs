@@ -49,6 +49,34 @@ for (const p of result.passes) {
   }
 }
 assert(result.passes.some((p) => p.sat.id === 'iss-sstv'));
+{
+  // A slotted event (JAMX01-style short windows) offers only the part of a pass inside a slot.
+  const iss = catalog.find((s) => s.id === 'iss-fm'),
+    first = result.passes.find((p) => p.sat.id === 'iss-fm'),
+    iso = (t) => new Date(t).toISOString(),
+    slot = { start: iso(first.aos.time + 60000), end: iso(first.aos.time + 180000) },
+    far = { start: iso(start + 70 * 3600000), end: iso(start + 70 * 3600000 + 60000) };
+  const slotted = {
+    ...iss,
+    id: 'slot-test',
+    event: { start: slot.start, end: far.end },
+    slots: [slot, far],
+  };
+  const got = predict(elements, [slotted], defaultStation, start, 72).passes.filter((p) =>
+    p.windows.some(([a, b]) => b > a),
+  );
+  assert(got.length >= 1, 'the pass that holds a slot is offered');
+  assert(
+    got.every((p) =>
+      p.windows.every(([a, b]) =>
+        slotted.slots.some((s) => a >= Date.parse(s.start) && b <= Date.parse(s.end)),
+      ),
+    ),
+    'windows stay inside their slot',
+  );
+  assert(!usableAt(slotted, first.aos.time + 200000, true), 'between slots is not usable');
+  assert(usableAt(slotted, first.aos.time + 120000, true), 'inside a slot is usable');
+}
 const old = predict(elements, catalog, defaultStation, start + 10 * 86400000, 24);
 assert.equal(old.passes.length, 0, 'old orbits blocked');
 assert(old.unavailable.length > 0);

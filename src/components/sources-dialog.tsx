@@ -2,7 +2,7 @@ import type { RefObject } from 'react';
 import { ArrowUpRight, X } from 'lucide-react';
 import { htManual } from './orbit-dialog';
 import { catalog, frequency, reviewed, sources } from '../lib/catalog';
-import { dateYear, span, utcDate, utcTime } from '../lib/time';
+import { dateYear, slotSpan, span, utcDate, utcTime } from '../lib/time';
 
 type Props = {
   data: { kind: string; provider: string; fetchedAt: string };
@@ -113,8 +113,15 @@ export default function SourcesDialog({ data, now, result, modalRef, setSourceOp
           .filter((s) => s.event && Date.parse(s.event.end) > now)
           .map((s) => (
             <p key={s.id}>
-              {s.name} {s.mode} ({s.subtitle}): {span(s.event!)} on {frequency(s.down)} MHz. This dated
-              announcement takes precedence over general tables; check the operator for later changes.
+              {s.name} {s.mode} ({s.subtitle}): {span(s.event!)} on {frequency(s.down)} MHz
+              {s.slots
+                ? `, only in these windows: ${s.slots
+                    .filter((w) => Date.parse(w.end) > now)
+                    .map(slotSpan)
+                    .join(', ')} UTC`
+                : ''}
+              . This dated announcement takes precedence over general tables; check the operator for later
+              changes.{s.eventNote ? ` ${s.eventNote}` : ''}
             </p>
           ))}
         {catalog

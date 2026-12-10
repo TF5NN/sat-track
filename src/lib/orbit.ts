@@ -129,6 +129,8 @@ export function tuningSteps(
 export function usableAt(sat: Satellite, time: number, sun: boolean): boolean {
   if (sat.daylight && !sun) return false;
   if (sat.event && (time < Date.parse(sat.event.start) || time >= Date.parse(sat.event.end))) return false;
+  if (sat.slots && !sat.slots.some((s) => time >= Date.parse(s.start) && time < Date.parse(s.end)))
+    return false;
   if (sat.blackout && time >= Date.parse(sat.blackout.start) && time < Date.parse(sat.blackout.end))
     return false;
   return true;
@@ -200,10 +202,14 @@ export function predict(
               }
             }
             // Fixed scheduled event boundaries are exact; eclipse transitions are within 5 s.
-            const limited = windows.map(([a, b]): [number, number] => [
-              sat.event ? Math.max(a, Date.parse(sat.event.start)) : a,
-              sat.event ? Math.min(b, Date.parse(sat.event.end)) : b,
-            ]);
+            // A window inside a slotted event is held to the slot it falls in.
+            const limited = windows.map(([a, b]): [number, number] => {
+              const bounds =
+                sat.slots?.find((s) => Date.parse(s.start) < b && Date.parse(s.end) > a) ?? sat.event;
+              return bounds
+                ? [Math.max(a, Date.parse(bounds.start)), Math.min(b, Date.parse(bounds.end))]
+                : [a, b];
+            });
             if (!limited.length && (sat.event || sat.blackout || sat.daylight)) continue;
             passes.push({
               key: `${sat.id}-${Math.round(aos.time / 60000)}`,

@@ -2,6 +2,7 @@ import { ArrowRight, ArrowUpRight, Headphones, Radio, Satellite as SatelliteIcon
 import { activityFor, activityText, type Activity } from '../lib/activity';
 import { frequencyRange, type Satellite } from '../lib/catalog';
 import { defaultFilters as defaults, type Filters } from '../lib/orbit';
+import { slotSpan, span } from '../lib/time';
 
 type Props = {
   filteredCatalog: Satellite[];
@@ -97,6 +98,18 @@ export default function Guide({
                 <p>
                   <strong>{s.condition}.</strong> {s.notes}
                 </p>
+                {s.event && Date.parse(s.event.end) > now && (
+                  <p>
+                    <strong>Scheduled:</strong>{' '}
+                    {s.slots
+                      ? `only in these windows: ${s.slots
+                          .filter((w) => Date.parse(w.end) > now)
+                          .map(slotSpan)
+                          .join(', ')} UTC.`
+                      : `${span(s.event)}.`}
+                    {s.eventNote ? ` ${s.eventNote}` : ''}
+                  </p>
+                )}
                 {((a) =>
                   a && (
                     <p className={`activity ${a.warning ? 'warn' : ''}`}>

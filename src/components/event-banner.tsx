@@ -17,21 +17,31 @@ export default function EventBanner({ events, hours, now, activity, onShow }: Pr
       {events.map(({ sat, count }) => {
         const start = Date.parse(sat.event!.start),
           end = Date.parse(sat.event!.end),
-          heard = activityFor(sat, activity, now);
+          heard = activityFor(sat, activity, now),
+          // A slotted event transmits only in short windows: name the next one, not "on now".
+          left = sat.slots?.filter((s) => Date.parse(s.end) > now) ?? [],
+          next = left.length ? Date.parse(left[0].start) : 0;
         return (
           <div className="event-banner" role="status" key={sat.id}>
             <CalendarClock size={15} />
             <span>
               <strong>
                 {sat.name} {sat.mode} event{' '}
-                {now >= start ? 'on now' : `starts ${utcDate(start)} ${utcTime(start)} UTC`}
+                {sat.slots
+                  ? now >= next
+                    ? 'window open now'
+                    : `next window ${utcDate(next)} ${utcTime(next)} UTC`
+                  : now >= start
+                    ? 'on now'
+                    : `starts ${utcDate(start)} ${utcTime(start)} UTC`}
               </strong>{' '}
-              · until {utcDate(end)} {utcTime(end)} UTC · {count} pass{count === 1 ? '' : 'es'} from your
-              station in the next {hours} hours
+              · {sat.slots ? `${left.length} short window${left.length === 1 ? '' : 's'} ` : ''}until{' '}
+              {utcDate(end)} {utcTime(end)} UTC · {count} pass{count === 1 ? '' : 'es'} from your station in
+              the next {hours} hours
               {heard && heard.total > 0
                 ? ` · ${heard.percent}% of ${heard.total} AMSAT reports heard it`
                 : ''}
-              . Receive only.
+              . Receive only.{sat.eventNote ? ` ${sat.eventNote}` : ''}
             </span>
             <button onClick={() => onShow(sat)}>Show passes</button>
           </div>

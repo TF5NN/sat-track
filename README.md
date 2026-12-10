@@ -81,7 +81,7 @@ npm run validate:data
 
 ## Catalogue maintenance
 
-`src/lib/catalog.ts` is a separately reviewed list of compatible services, frequencies, tones, operating restrictions and primary source links. Daily TLE synchronisation does **not** verify RF activity or update frequencies, tones or event schedules. Review operator / AMSAT announcements when editing it. Dated events and blackouts are applied to predictions automatically. Do not add SSB/CW, incompatible digital modulation or microwave-only services to this FM handheld catalogue.
+`src/lib/catalog.ts` is a separately reviewed list of compatible services, frequencies, tones, operating restrictions and primary source links. Daily TLE synchronisation does **not** verify RF activity or update frequencies, tones or event schedules. Review operator / AMSAT announcements when editing it. Dated events and blackouts are applied to predictions automatically. When an operator schedules single passes rather than one continuous window, an event can list them as `slots`; an `eventNote` states any caveat about the schedule (such as an assumed time zone) wherever the event is shown. Do not add SSB/CW, incompatible digital modulation or microwave-only services to this FM handheld catalogue.
 
 Tests use the fixed November 2026 fixture in `tests/fixtures/`; daily published data changes do not alter historical prediction tests. JAMX01 has a catalogue entry but is hidden until a valid current orbit is available. CelesTrak's TLE feed cannot supply all newer six-digit IDs; additional format support may be needed for future catalogue expansion.
 
