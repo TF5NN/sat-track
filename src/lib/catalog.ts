@@ -56,6 +56,8 @@ const issEvent = { start: '2026-11-09T17:45:00Z', end: '2026-11-16T08:15:00Z' };
 // from the operator's WeChat article; CW beacon days left out. The schedule gives no time zone. The
 // times below are as posted, read as Beijing time (+08:00): a forum reply says so, and only then does
 // each window open within seconds of JAMX01 rising over Shanghai, with the posted peak elevations.
+// BY7070SWL's images of 12 Dec 2026 (same thread, labelled 03:19–03:24 UTC, file names 11:19–11:24
+// local) fall inside that day's window read this way.
 // Outside these windows JAMX01 shows no passes: remove this block once the last window has ended
 // (26 Dec 2026, 02:48 UTC).
 const jamxSlots = (
@@ -75,7 +77,7 @@ const jamxEvent: Partial<Satellite> = {
   slots: jamxSlots,
   condition: 'Scheduled SSTV windows · 10–26 Dec',
   eventNote:
-    'The schedule gives no time zone. We read it as Beijing time (UTC+8): a forum reply says so, and only then does each window open as JAMX01 rises over Shanghai, with the posted peak elevations. The windows are passes over Shanghai, so only stations in East Asia are in range.',
+    'The schedule gives no time zone. We read it as Beijing time (UTC+8): a forum reply says so, and only then does each window open as JAMX01 rises over Shanghai, with the posted peak elevations. Images received on 12 Dec at 03:19–03:24 UTC fall inside that day’s window read this way. The windows are passes over Shanghai, so only stations in East Asia are in range.',
   eventBrief: 'Times assume Beijing time; the operator didn’t say. Details in the satellite guide.',
   source: 'https://community.libre.space/t/jamx01-december-2026-transmission/15740',
 };
