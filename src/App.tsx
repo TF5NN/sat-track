@@ -13,6 +13,7 @@ import SourcesDialog from './components/sources-dialog';
 import StationDialog from './components/station-dialog';
 import SummaryStrip from './components/summary-strip';
 import { useModalFocus } from './hooks/use-modal-focus';
+import { useAppVersion } from './hooks/use-app-version';
 import { useOrbitData } from './hooks/use-orbit-data';
 import { catalog, band, reviewed, uncertain } from './lib/catalog';
 import { extraCatalog } from './lib/extras';
@@ -32,6 +33,7 @@ import { reachableCatalog, localizePasses, hiddenEvents } from './lib/visibility
 export default function Home() {
   const modalRef = useRef<HTMLElement>(null);
   const { elements, activity, extras, data, fetching, load } = useOrbitData();
+  const { updateReady, reload } = useAppVersion();
   // Off by default: also show satellites that need more than an FM handheld (extras.ts).
   const [allSats, setAllSats] = useState(false);
   const fullCatalog = useMemo(
@@ -285,6 +287,8 @@ export default function Home() {
           now={now}
           oldest={oldest}
           publicationAge={publicationAge}
+          updateReady={updateReady}
+          reloadApp={reload}
         />
         <EventBanner
           events={events}

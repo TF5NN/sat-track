@@ -1,4 +1,4 @@
-import { Activity, Info, RefreshCw, Satellite as SatelliteIcon } from 'lucide-react';
+import { Activity, Info, RefreshCw, Satellite as SatelliteIcon, Sparkles } from 'lucide-react';
 import { builtAt } from '../hooks/use-orbit-data';
 import { utcDate, utcTime } from '../lib/time';
 
@@ -11,6 +11,8 @@ type Props = {
   now: number;
   oldest: number; // age in days of the oldest orbit in use
   publicationAge: number; // days since the dataset was last checked
+  updateReady: boolean; // a newer version of the app has been published
+  reloadApp: () => void;
 };
 // The view tabs, the data-source indicator with its refresh button, and any data warnings.
 export default function DataStatus({
@@ -22,6 +24,8 @@ export default function DataStatus({
   now,
   oldest,
   publicationAge,
+  updateReady,
+  reloadApp,
 }: Props) {
   return (
     <>
@@ -55,6 +59,16 @@ export default function DataStatus({
           </button>
         </div>
       </div>
+      {updateReady && (
+        <div className="event-banner" role="status">
+          <Sparkles size={15} />
+          <span>
+            <strong>A newer version of Northbound is available.</strong> Reload to get the latest satellite
+            list and fixes. Your station is kept.
+          </span>
+          <button onClick={reloadApp}>Reload</button>
+        </div>
+      )}
       {now > 0 && builtAt - now > 300000 && (
         <div className="data-warning" role="alert">
           <Info size={15} />
