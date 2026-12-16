@@ -53,9 +53,11 @@ export const sources = {
 };
 const issEvent = { start: '2026-11-09T17:45:00Z', end: '2026-11-16T08:15:00Z' };
 // JAMX01 SSTV schedule for December 2026, posted 9 Dec 2026 by BY7070SWL on the Libre Space forum
-// from the operator's WeChat article; CW beacon days left out. The schedule gives no time zone. The
-// times below are as posted, read as Beijing time (+08:00): a forum reply says so, and only then does
-// each window open within seconds of JAMX01 rising over Shanghai, with the posted peak elevations.
+// from the operator's WeChat article; CW beacon days left out. The table headings label the times CST
+// (seen 16 Dec 2026; first entered here as having no time zone) without spelling it out. The times
+// below are as posted, read as China Standard Time (+08:00): a forum reply says Beijing time, and only
+// then does each window open within a minute of JAMX01 rising over Shanghai, with peak elevations near
+// the posted ones. As US Central Time or UTC it would be below Shanghai's horizon.
 // BY7070SWL's images of 12 Dec 2026 (same thread, labelled 03:19–03:24 UTC, file names 11:19–11:24
 // local) and 15 Dec 2026 (02:50–02:53 UTC, file names 10:50–10:53) fall inside those days' windows
 // read this way.
@@ -78,8 +80,8 @@ const jamxEvent: Partial<Satellite> = {
   slots: jamxSlots,
   condition: 'Scheduled SSTV windows · 10–26 Dec',
   eventNote:
-    'The schedule gives no time zone. We read it as Beijing time (UTC+8): a forum reply says so, and only then does each window open as JAMX01 rises over Shanghai, with the posted peak elevations. Images received on 12 Dec at 03:19–03:24 UTC and 15 Dec at 02:50–02:53 UTC fall inside those days’ windows read this way. The windows are passes over Shanghai, so only stations in East Asia are in range.',
-  eventBrief: 'Times assume Beijing time; the operator didn’t say. Details in the satellite guide.',
+    'The schedule labels its times CST without spelling it out. We read that as China Standard Time (UTC+8), not US Central: a forum reply says Beijing time, and only then does each window open as JAMX01 rises over Shanghai. Images received on 12 Dec at 03:19–03:24 UTC and 15 Dec at 02:50–02:53 UTC fall inside those days’ windows read this way. The windows are passes over Shanghai, so only stations in East Asia are in range.',
+  eventBrief: 'Posted as CST, read as China time (UTC+8). Details in the satellite guide.',
   source: 'https://community.libre.space/t/jamx01-december-2026-transmission/15740',
 };
 const sstvEvents: Record<string, Partial<Satellite>> = { 'jamx-sstv': jamxEvent };
