@@ -449,9 +449,12 @@ export const catalog: Satellite[] = [
     // AMSAT-EA keeps Wednesdays for digital modes from 25 Nov 2026 (EB1AO, 18 Nov 2026, quoted in
     // ANS-340, 6 Dec 2026). No hours or time zone given, so Wednesday passes are not hidden; the
     // owner chose a note over hiding them (10 Dec 2026).
+    // AMSAT's Live FM Satellites page (updated 17 Dec 2026, seen 19 Dec 2026): it may be a narrow FM
+    // repeater though wide FM seems to work, and its 200 bps telemetry overrides the downlink and can
+    // interrupt QSOs.
     condition: 'FM repeater · digital modes only on Wednesdays',
     notes:
-      'PocketQube launched 1 Oct 2026, designated SO-131 on 15 Nov 2026. No uplink tone. Wednesdays are reserved for digital modes: it can still be worked then, but with digital modes, not FM voice. Keep calls short and listen before calling.',
+      'PocketQube launched 1 Oct 2026, designated SO-131 on 15 Nov 2026. No uplink tone. Wednesdays are reserved for digital modes: it can still be worked then, but with digital modes, not FM voice. AMSAT says it may be a narrow FM repeater, though wide FM seems to work, and that its 200 bps telemetry can briefly take over the downlink in the middle of a QSO. Keep calls short and listen before calling.',
     source: 'https://db.satnogs.org/satellite/AZNB-1972-1511-6151-8557',
   },
 ];
