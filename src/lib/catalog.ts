@@ -52,6 +52,13 @@ export const sources = {
     'https://www.verotelecom.com/Topics/How-to-Track-Satellites-with-VGC-VR-N76-VR-N7600-A-Complete-SATCOM-Guide-tp30129.html',
 };
 const issEvent = { start: '2026-11-09T17:45:00Z', end: '2026-11-16T08:15:00Z' };
+// ISS radios powered down for a Russian spacewalk, per ARISS "Current status of ISS stations" (status
+// as of 18 Dec 2026, seen 20 Dec 2026): Columbus (voice repeater) 22 Dec 18:30 to 24 Dec 10:50 UTC,
+// Zvezda (APRS) 22 Dec 18:35 to 24 Dec 10:55 UTC; ARISS says the times can change. An entry holds one
+// blackout and iss-aprs keeps issEvent's (the tests rely on it), so its notes give the Zvezda times.
+// Remove this line, the iss-fm blackout and the sentences about the spacewalk in iss-fm's condition and
+// notes and iss-aprs's notes once the power-down has ended (24 Dec 2026, 10:55 UTC).
+const issEva = { start: '2026-12-22T18:30:00Z', end: '2026-12-24T10:50:00Z' };
 // JAMX01 SSTV schedule for December 2026, posted 9 Dec 2026 by BY7070SWL on the Libre Space forum
 // from the operator's WeChat article; CW beacon days left out. The table headings label the times CST
 // (seen 16 Dec 2026; first entered here as having no time zone) without spelling it out. The times
@@ -128,8 +135,10 @@ export const catalog: Satellite[] = [
     up: 145.99,
     down: 437.8,
     tone: '67.0 Hz',
-    condition: 'ARISS reports repeater mode',
-    notes: 'EVA, school contacts and other operations can interrupt the repeater. Check ARISS before a pass.',
+    condition: 'ARISS reports repeater mode · off 22–24 Dec',
+    blackout: issEva,
+    notes:
+      'EVA, school contacts and other operations can interrupt the repeater. Check ARISS before a pass. ARISS expects the repeater to be off for a Russian spacewalk from 22 Dec 18:30 to 24 Dec 10:50 UTC, so passes in that time are not shown; the times can change.',
     source: sources.iss,
   },
   {
@@ -302,7 +311,7 @@ export const catalog: Satellite[] = [
     condition: 'Testing · APRS setup required',
     blackout: issEvent,
     notes:
-      'ARISS currently lists 437.825 MHz for APRS, superseding the usual 145.825 MHz. Verify path ARISS and 1200 baud AFSK support in the HT app. Unavailable during the scheduled SSTV window.',
+      'ARISS currently lists 437.825 MHz for APRS, superseding the usual 145.825 MHz. Verify path ARISS and 1200 baud AFSK support in the HT app. Unavailable during the scheduled SSTV window. ARISS also expects the Zvezda radio, which carries APRS, to be off for a Russian spacewalk from 22 Dec 18:35 to 24 Dec 10:55 UTC; passes in that time are still listed, so expect silence. The times can change.',
     source: sources.iss,
   },
   {
