@@ -27,9 +27,12 @@ import {
   ANTENNA_METRES,
   VIEW_CHANGES,
   horizonAngle,
+  loadMesh,
   loadView,
   nearestGround,
   type Horizon,
+  type MeshCanvas,
+  type MeshMode,
   type TerrainCanvas,
 } from '../lib/terrain';
 import type { Clock } from '../lib/time';
@@ -40,6 +43,29 @@ const turn = (degrees: number) => ((degrees % 360) + 360) % 360;
 const ring = (el: number) => Array.from({ length: 121 }, (_, i) => ({ az: i * 3, el }));
 const DIRECTIONS = ['N', 'NE', 'E', 'SE', 'S', 'SW', 'W', 'NW'];
 const fieldOf = (camera: Camera) => camera.field ?? FIELD;
+const LOOK_STYLE_KEY = 'tf5nn-look-style';
+const LOOK_STYLES: { id: MeshMode; label: string }[] = [
+  { id: 'shaded', label: 'Shaded 3D' },
+  { id: 'sat', label: 'Satellite' },
+  { id: 'osm', label: 'OSM' },
+];
+const CREDITS: Record<MeshMode, string> = {
+  shaded: '3D hillshaded terrain (ArcticDEM / IS 50V water)',
+  sat: 'Satellite: EOxCloudless (Sentinel-2, CC BY-NC-SA 4.0)',
+  osm: 'Map overlay: © OpenStreetMap contributors',
+};
+
+function readSavedLookStyle(): MeshMode {
+  try {
+    const saved = localStorage.getItem(LOOK_STYLE_KEY);
+    if (saved === 'shaded' || saved === 'sat' || saved === 'osm') return saved;
+  } catch {
+    /* private browsing */
+  }
+  return 'shaded';
+}
+
+const isDarkTheme = () => document.documentElement.dataset.theme === 'dark';
 
 /** The terrain's colours, from the stylesheet (--look-near and so on), so that they follow the theme. */
 function paletteFrom(element: Element) {
@@ -98,54 +124,128 @@ export default function LookAround({
   cameraRef.current = camera;
   const view = frame(WIDTH, HEIGHT, fieldOf(camera));
   const viewRef = useRef<HTMLDivElement>(null);
+  const meshCanvasRef = useRef<HTMLCanvasElement>(null);
   const canvasRef = useRef<HTMLCanvasElement>(null);
+  const meshRef = useRef<MeshCanvas | null>(null);
   const terrainRef = useRef<TerrainCanvas | null>(null);
-  const [shaded, setShaded] = useState(false);
+  const [renderer, setRenderer] = useState<'flat' | 'classic' | 'mesh'>('flat');
+  const [mode, setMode] = useState<MeshMode>(() => readSavedLookStyle());
+  const modeRef = useRef<MeshMode>(mode);
+  modeRef.current = mode;
+  const [tileStatus, setTileStatus] = useState<{ mode: string; loaded: number; total: number } | null>(null);
 
-  // The shaded terrain, when the horizon knows how far off the ground is and view.js can be had.
+  // Draw the terrain: 3D polar mesh (Shaded 3D / Satellite / OSM) from TF5NN/terrain when available,
+  // with view.js classic bands immediately while the mesh builds or when mesh() is unavailable.
   useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!horizon.depth || !canvas) return;
+    const classicCanvas = canvasRef.current;
+    const meshCanvas = meshCanvasRef.current;
+    if (!classicCanvas || !meshCanvas) return;
     let gone = false;
-    loadView().then((m) => {
-      if (gone || !m) return;
+
+    const startClassic = (m: Awaited<ReturnType<typeof loadView>>) => {
+      if (gone || !m || !horizon.depth || terrainRef.current || meshRef.current) return;
       try {
-        const settings = { ...m.settingsFor('standard', VIEW_CHANGES), palette: paletteFrom(canvas) },
+        const settings = { ...m.settingsFor('standard', VIEW_CHANGES), palette: paletteFrom(classicCanvas) },
           c = cameraRef.current;
-        const terrain = m.createView(canvas, {
+        const terrain = m.createView(classicCanvas, {
           settings,
           camera: { yaw: c.yaw, pitch: c.pitch, fieldDegrees: fieldOf(c) },
         });
         terrain.setScene(m.buildScene(horizon, settings));
         terrainRef.current = terrain;
-        setShaded(true);
+        setRenderer('classic');
       } catch (error) {
         console.warn('Could not draw the shaded terrain; drawing the plain skyline instead', error);
       }
+    };
+
+    const viewPromise = loadView();
+    const meshPromise = loadMesh(station);
+
+    viewPromise.then((m) => {
+      if (gone || !m) return;
+      startClassic(m);
     });
+
+    Promise.all([viewPromise, meshPromise]).then(([m, mesh]) => {
+      if (gone || !m || !mesh || typeof m.createMeshView !== 'function') return;
+      try {
+        const c = cameraRef.current;
+        const mv = m.createMeshView(meshCanvas, {
+          mode: modeRef.current,
+          palette: paletteFrom(meshCanvas),
+          dark: isDarkTheme(),
+          camera: { yaw: c.yaw, pitch: c.pitch, fieldDegrees: fieldOf(c) },
+          onTileStatus: (info) => {
+            if (!gone) setTileStatus(info);
+          },
+        });
+        if (!mv) return;
+        mv.setMesh(mesh);
+        meshRef.current = mv;
+        terrainRef.current = null;
+        setRenderer('mesh');
+      } catch (error) {
+        console.warn('Could not start 3D terrain mesh renderer; keeping classic view', error);
+      }
+    });
+
     // The colours follow the light and dark theme.
-    const themes = new MutationObserver(() =>
-      terrainRef.current?.setSettings({ palette: paletteFrom(canvas) }),
-    );
+    const themes = new MutationObserver(() => {
+      const pal = paletteFrom(meshCanvas);
+      terrainRef.current?.setSettings({ palette: pal });
+      meshRef.current?.setTheme({ palette: pal, dark: isDarkTheme() });
+    });
     themes.observe(document.documentElement, { attributes: true, attributeFilter: ['data-theme'] });
     return () => {
       gone = true;
       themes.disconnect();
+      meshRef.current?.destroy();
+      meshRef.current = null;
       terrainRef.current = null;
-      setShaded(false);
+      setRenderer('flat');
+      setTileStatus(null);
       // Give the graphics memory back now rather than whenever the page gets round to it.
-      (canvas.getContext('webgl') as WebGLRenderingContext | null)
-        ?.getExtension('WEBGL_lose_context')
-        ?.loseContext();
+      for (const el of [meshCanvas, classicCanvas]) {
+        (el.getContext('webgl') as WebGLRenderingContext | null)
+          ?.getExtension('WEBGL_lose_context')
+          ?.loseContext();
+      }
     };
-  }, [horizon]);
+  }, [horizon, station]);
+
+  // Apply style changes immediately to the active 3D mesh renderer.
+  useEffect(() => {
+    meshRef.current?.setMode(mode);
+  }, [mode]);
+
   // The terrain is drawn in the same go as the marks, so the two never part while the view turns.
   useLayoutEffect(() => {
-    const terrain = terrainRef.current;
-    if (!terrain) return;
-    terrain.setCamera({ yaw: camera.yaw, pitch: camera.pitch, fieldDegrees: fieldOf(camera) });
-    terrain.draw();
-  }, [camera, shaded]);
+    const cam = { yaw: camera.yaw, pitch: camera.pitch, fieldDegrees: fieldOf(camera) };
+    if (renderer === 'mesh' && meshRef.current) {
+      meshRef.current.setCamera(cam);
+      meshRef.current.draw();
+    } else if (renderer === 'classic' && terrainRef.current) {
+      terrainRef.current.setCamera(cam);
+      terrainRef.current.draw();
+    }
+  }, [camera, renderer, mode]);
+
+  const chooseMode = (next: MeshMode) => {
+    setMode(next);
+    try {
+      localStorage.setItem(LOOK_STYLE_KEY, next);
+    } catch {
+      /* private browsing */
+    }
+  };
+  const shaded = renderer !== 'flat';
+  const creditText =
+    renderer !== 'mesh'
+      ? ''
+      : tileStatus && tileStatus.mode === mode && tileStatus.loaded < tileStatus.total
+        ? `Loading map tiles ${tileStatus.loaded}/${tileStatus.total}…`
+        : CREDITS[mode];
 
   const move = (yaw: number, pitch: number) =>
     setCamera((c) => ({ ...c, yaw: turn(yaw), pitch: pitchWithin(pitch) }));
@@ -276,7 +376,24 @@ export default function LookAround({
           <X size={18} />
         </button>
         <span className="eyebrow">LOOK AROUND</span>
-        <h2 id="look-title">{pass.sat.name}</h2>
+        <div className="look-head">
+          <h2 id="look-title">{pass.sat.name}</h2>
+          {renderer === 'mesh' && (
+            <div className="look-styles" role="group" aria-label="Terrain look">
+              {LOOK_STYLES.map((item) => (
+                <button
+                  key={item.id}
+                  type="button"
+                  data-look-style={item.id}
+                  aria-pressed={mode === item.id}
+                  onClick={() => chooseMode(item.id)}
+                >
+                  {item.label}
+                </button>
+              ))}
+            </div>
+          )}
+        </div>
         <div
           ref={viewRef}
           className="look-view"
@@ -348,7 +465,8 @@ export default function LookAround({
             )}
             {!shaded && <path d={ground(camera, view, horizon)} className="look-ground" />}
           </svg>
-          <canvas ref={canvasRef} hidden={!shaded} />
+          <canvas ref={meshCanvasRef} className="look-mesh" hidden={renderer !== 'mesh'} />
+          <canvas ref={canvasRef} className="look-terrain" hidden={renderer !== 'classic'} />
           <svg viewBox={`0 0 ${WIDTH} ${HEIGHT}`} aria-hidden="true">
             <path d={line(camera, view, ring(0))} className="look-level" />
             {Array.from({ length: 360 / tickStep }, (_, i) => i * tickStep).map((az) => {
@@ -418,17 +536,20 @@ export default function LookAround({
             )}
           </svg>
         </div>
-        <p className="look-facing">
-          Looking <strong>{facing.direction}</strong>
-          {facing.rest}
-          {live && (
-            <>
-              {' '}
-              · satellite at <strong>{Math.round(live.az) % 360}°</strong> {compass(live.az)},{' '}
-              <strong>{Math.max(0, live.el).toFixed(0)}°</strong> up
-            </>
-          )}
-        </p>
+        <div className="look-meta">
+          <p className="look-facing">
+            Looking <strong>{facing.direction}</strong>
+            {facing.rest}
+            {live && (
+              <>
+                {' '}
+                · satellite at <strong>{Math.round(live.az) % 360}°</strong> {compass(live.az)},{' '}
+                <strong>{Math.max(0, live.el).toFixed(0)}°</strong> up
+              </>
+            )}
+          </p>
+          {creditText && <p className="look-credit">{creditText}</p>}
+        </div>
         <p>
           Drag to look around, pinch to zoom. This is the terrain’s skyline from {ANTENNA_METRES} m above the
           ground at your spot{shaded ? ', shaded by distance, with water in blue and glaciers in white' : ''},

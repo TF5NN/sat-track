@@ -2934,7 +2934,60 @@ footer > button {
   padding: 24px;
 }
 .look-modal h2 {
+  margin: 0;
+}
+.look-head {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px 12px;
   margin: 4px 0 12px;
+  padding-right: 32px;
+}
+.look-styles {
+  display: inline-flex;
+  border: 1px solid var(--line-strong);
+  border-radius: 6px;
+  overflow: hidden;
+  background: var(--sky);
+}
+.look-styles button {
+  border: 0;
+  border-right: 1px solid var(--line-strong);
+  border-radius: 0;
+  background: transparent;
+  color: var(--text);
+  font: 500 11px var(--sans, inherit);
+  padding: 5px 10px;
+  min-height: 28px;
+  cursor: pointer;
+}
+.look-styles button:last-child {
+  border-right: 0;
+}
+.look-styles button:hover {
+  background: var(--line);
+}
+.look-styles button[aria-pressed='true'] {
+  background: var(--ink);
+  color: var(--white);
+}
+.look-meta {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 4px 12px;
+  margin: 10px 0 8px;
+}
+.modal .look-meta .look-facing {
+  margin: 0;
+}
+.modal .look-credit {
+  margin: 0;
+  font-size: 10px;
+  color: var(--text-soft);
 }
 .look-modal .eyebrow {
   font-size: 8px;

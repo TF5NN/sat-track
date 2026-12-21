@@ -3,7 +3,16 @@ import type { Station } from './orbit';
 // Optional terrain check, for Iceland only. The terrain layers and the horizon calculation live
 // in a separate repository (github.com/TF5NN/terrain) and are loaded from its published copy
 // only when the visitor asks for the check, so the planner itself stays as small as it was.
-export const TERRAIN_BASE = 'https://tf5nn.github.io/terrain/v1/';
+const DEFAULT_TERRAIN_BASE = 'https://tf5nn.github.io/terrain/v1/';
+const LOCAL_HOSTS = new Set(['localhost', '127.0.0.1', '[::1]']);
+
+function resolveTerrainBase(): string {
+  if (typeof location === 'undefined' || !LOCAL_HOSTS.has(location.hostname)) return DEFAULT_TERRAIN_BASE;
+  const override = new URLSearchParams(location.search).get('horizon');
+  return override || DEFAULT_TERRAIN_BASE;
+}
+
+export const TERRAIN_BASE = resolveTerrainBase();
 /** The antenna is taken to be this far above the ground at the spot. */
 export const ANTENNA_METRES = 2;
 
@@ -18,6 +27,20 @@ export type Horizon = {
 /** How close to the station the ground starts to count: 10 m with the 10 m terrain data, 100 m without. */
 export const nearestGround = (h: Horizon) => h.nearestMetres ?? 100;
 
+export type MeshMode = 'shaded' | 'sat' | 'osm';
+export type MeshData = {
+  lat: number;
+  lon: number;
+  antennaMetres: number;
+  ground0: number;
+  merc0: { mx: number; my: number };
+  vertices: Float32Array;
+  indices: Uint16Array;
+  vertexCount: number;
+  triangleCount: number;
+  buildMs: number;
+};
+
 type HorizonOptions = {
   lat: number;
   lon: number;
@@ -29,6 +52,7 @@ type HorizonOptions = {
 type Terrain = {
   covers: (lat: number, lon: number) => Promise<boolean> | boolean;
   horizon: (at: HorizonOptions) => Promise<Horizon>;
+  mesh?: (at: { lat: number; lon: number; antennaMetres?: number }) => Promise<MeshData>;
 };
 type TerrainModule = { openTerrain: (base: string) => Promise<Terrain> };
 type BackgroundModule = { openTerrainInBackground?: (base: string) => Promise<Terrain> };
@@ -41,6 +65,14 @@ export type TerrainCanvas = {
   setCamera: (camera: { yaw: number; pitch: number; fieldDegrees: number }) => void;
   draw: () => void;
 };
+export type MeshCanvas = {
+  setMesh: (mesh: MeshData) => void;
+  setMode: (mode: MeshMode) => void;
+  setTheme: (theme: { palette?: Record<string, string>; dark?: boolean }) => void;
+  setCamera: (camera: { yaw: number; pitch: number; fieldDegrees: number }) => void;
+  draw: () => void;
+  destroy: () => void;
+};
 export type ViewModule = {
   settingsFor: (preset: string, changes?: ViewSettings) => ViewSettings;
   horizonOptions: (settings: ViewSettings) => Partial<HorizonOptions>;
@@ -49,6 +81,17 @@ export type ViewModule = {
     canvas: HTMLCanvasElement,
     options: { settings: ViewSettings; camera: { yaw: number; pitch: number; fieldDegrees: number } },
   ) => TerrainCanvas;
+  createMeshView?: (
+    canvas: HTMLCanvasElement,
+    options?: {
+      mode?: MeshMode;
+      camera?: { yaw?: number; pitch?: number; fieldDegrees?: number };
+      palette?: Record<string, string>;
+      dark?: boolean;
+      onDraw?: () => void;
+      onTileStatus?: (info: { mode: string; loaded: number; total: number }) => void;
+    },
+  ) => MeshCanvas | null;
 };
 /** The settings the look-around draws with: ground shaded by distance, water in blue, glaciers in white. */
 export const VIEW_CHANGES = { sea: true, ice: true, antennaMetres: ANTENNA_METRES };
@@ -91,6 +134,7 @@ export const loadView = once(() =>
 );
 
 const cache = new Map<string, Promise<Horizon>>();
+const meshCache = new Map<string, Promise<MeshData | null>>();
 
 /** A quick box around Iceland: whether to offer the check at all. Nothing is loaded for this. */
 export const inIceland = (s: Station) => s.lat > 63.2 && s.lat < 66.7 && s.lon > -24.8 && s.lon < -13.2;
@@ -125,6 +169,29 @@ export function loadHorizon(station: Station): Promise<Horizon> {
     cache.set(key, pending);
   }
   return cache.get(key)!;
+}
+
+/**
+ * The 3D polar terrain mesh around a station, built in the shared terrain worker (reusing tiles
+ * already cached by loadHorizon). Returns null if the published terrain code does not have mesh().
+ */
+export function loadMesh(station: Station): Promise<MeshData | null> {
+  const key = `${station.lat.toFixed(5)},${station.lon.toFixed(5)}`;
+  if (!meshCache.has(key)) {
+    const pending = (async () => {
+      const terrain = await openTerrain();
+      if (typeof terrain.mesh !== 'function') return null;
+      return terrain.mesh({ lat: station.lat, lon: station.lon, antennaMetres: ANTENNA_METRES });
+    })().catch((error) => {
+      console.warn('Could not build 3D terrain mesh; falling back to classic view', error);
+      return null;
+    });
+    pending.then((res) => {
+      if (!res) meshCache.delete(key);
+    });
+    meshCache.set(key, pending);
+  }
+  return meshCache.get(key)!;
 }
 
 /** The horizon's angle on any bearing, blended between the two nearest directions. */
