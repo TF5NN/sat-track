@@ -59,6 +59,13 @@ const issEvent = { start: '2026-11-09T17:45:00Z', end: '2026-11-16T08:15:00Z' };
 // Remove this line, the iss-fm blackout and the sentences about the spacewalk in iss-fm's condition and
 // notes and iss-aprs's notes once the power-down has ended (24 Dec 2026, 10:55 UTC).
 const issEva = { start: '2026-12-22T18:30:00Z', end: '2026-12-24T10:50:00Z' };
+// US spacewalks to replace the failed Loop B cooling pump: 24 and 26 Dec 2026, and 29 Dec if needed
+// (NASA release of 22 Dec 2026, quoted by https://orbital-wire.com/launch-mission-tracking/nasa-iss-spacewalks-replace-pump-module/,
+// seen 23 Dec 2026; reports give 7:00 or 7:30 a.m. EST for the first). AMSAT's ANS-354 (20 Dec 2026)
+// says the ARISS radios are turned off during any EVA, but ARISS has given no times for these, so no
+// blackout is set and the notes of iss-fm and iss-aprs only warn. These are separate from the Russian
+// spacewalk above: remove the two sentences starting "NASA also plans US spacewalks" from both notes
+// once the last of these spacewalks has ended (29 Dec 2026, or 26 Dec if NASA drops the third).
 // JAMX01 SSTV schedule for December 2026, posted 9 Dec 2026 by BY7070SWL on the Libre Space forum
 // from the operator's WeChat article; CW beacon days left out. The table headings label the times CST
 // (seen 16 Dec 2026; first entered here as having no time zone) without spelling it out. The times
@@ -138,7 +145,7 @@ export const catalog: Satellite[] = [
     condition: 'ARISS reports repeater mode · off 22–24 Dec',
     blackout: issEva,
     notes:
-      'EVA, school contacts and other operations can interrupt the repeater. Check ARISS before a pass. ARISS expects the repeater to be off for a Russian spacewalk from 22 Dec 18:30 to 24 Dec 10:50 UTC, so passes in that time are not shown; the times can change.',
+      'EVA, school contacts and other operations can interrupt the repeater. Check ARISS before a pass. ARISS expects the repeater to be off for a Russian spacewalk from 22 Dec 18:30 to 24 Dec 10:50 UTC, so passes in that time are not shown; the times can change. NASA also plans US spacewalks on 24 and 26 Dec, and maybe 29 Dec, to repair a cooling loop. ARISS turns its radios off during spacewalks but has given no times for these, so passes on those days are still listed: expect silence around them.',
     source: sources.iss,
   },
   {
@@ -311,7 +318,7 @@ export const catalog: Satellite[] = [
     condition: 'Testing · APRS setup required',
     blackout: issEvent,
     notes:
-      'ARISS currently lists 437.825 MHz for APRS, superseding the usual 145.825 MHz. Verify path ARISS and 1200 baud AFSK support in the HT app. Unavailable during the scheduled SSTV window. ARISS also expects the Zvezda radio, which carries APRS, to be off for a Russian spacewalk from 22 Dec 18:35 to 24 Dec 10:55 UTC; passes in that time are still listed, so expect silence. The times can change.',
+      'ARISS currently lists 437.825 MHz for APRS, superseding the usual 145.825 MHz. Verify path ARISS and 1200 baud AFSK support in the HT app. Unavailable during the scheduled SSTV window. ARISS also expects the Zvezda radio, which carries APRS, to be off for a Russian spacewalk from 22 Dec 18:35 to 24 Dec 10:55 UTC; passes in that time are still listed, so expect silence. The times can change. NASA also plans US spacewalks on 24 and 26 Dec, and maybe 29 Dec, to repair a cooling loop. ARISS turns its radios off during spacewalks but has given no times for these, so expect silence around them too.',
     source: sources.iss,
   },
   {
