@@ -11,7 +11,7 @@ import {
   grid,
   tuningSteps,
 } from '../src/lib/orbit.ts';
-import { catalog } from '../src/lib/catalog.ts';
+import { catalog } from './fixtures/november-catalog.mjs';
 import { twoline2satrec } from 'satellite.js';
 const elements = parseTLE(readFileSync('tests/fixtures/orbits-2026-11-10.txt', 'utf8'));
 const start = Date.parse('2026-11-10T14:00:00Z');

@@ -1,6 +1,6 @@
 import { strict as assert } from 'node:assert';
 import { readFileSync } from 'node:fs';
-import { catalog } from '../src/lib/catalog.ts';
+import { catalog } from './fixtures/november-catalog.mjs';
 import { parseTLE, predict, defaultStation, noradNumber } from '../src/lib/orbit.ts';
 import { reachableCatalog, localizePasses, hiddenEvents } from '../src/lib/visibility.ts';
 import { parseSatnogs, mergeElements, elementText } from '../src/lib/elements.ts';
