@@ -71,42 +71,11 @@ const issEvent = { start: '2026-11-09T17:45:00Z', end: '2026-11-16T08:15:00Z' };
 // set and the notes of iss-fm and iss-aprs only warn. These are separate from the Russian spacewalk
 // above: remove the two sentences starting "NASA also plans US spacewalks" from both notes once the last
 // of these spacewalks has ended (27 Dec 2026 if NASA schedules no third one; later if they slip).
-// JAMX01 SSTV schedule for December 2026, posted 9 Dec 2026 by BY7070SWL on the Libre Space forum
-// from the operator's WeChat article; CW beacon days left out. The table headings label the times CST
-// (seen 16 Dec 2026; first entered here as having no time zone) without spelling it out. The times
-// below are as posted, read as China Standard Time (+08:00): a forum reply says Beijing time, and only
-// then does each window open within a minute of JAMX01 rising over Shanghai, with peak elevations near
-// the posted ones. As US Central Time or UTC it would be below Shanghai's horizon.
-// BY7070SWL's images of 12 Dec 2026 (same thread, labelled 03:19–03:24 UTC, file names 11:19–11:24
-// local) and 15 Dec 2026 (02:50–02:53 UTC, file names 10:50–10:53) fall inside those days' windows
-// read this way. So do his reports of 24 Dec 2026 (seen 25 Dec): an image at 03:02 UTC on 24 Dec, and
-// students' recorded voice messages ("this is Jing'an Dream Star") at 02:59:58–03:02:57 UTC on 24 Dec
-// and 03:18:58–03:24:58 UTC on 22 Dec. The operator's article says it sends SSTV images and audio
-// recordings made by students during its passes.
-// Outside these windows JAMX01 shows no passes: remove this block once the last window has ended
-// (26 Dec 2026, 02:48 UTC).
-const jamxSlots = (
-  [
-    ['10', '09:56:26', '10:09:46'],
-    ['12', '11:12:04', '11:25:24'],
-    ['15', '10:43:50', '10:57:10'],
-    ['17', '10:25:08', '10:38:28'],
-    ['19', '10:06:32', '10:19:52'],
-    ['22', '11:12:47', '11:26:07'],
-    ['24', '10:53:46', '11:07:06'],
-    ['26', '10:34:51', '10:48:11'],
-  ] as const
-).map(([day, from, to]) => ({ start: `2026-12-${day}T${from}+08:00`, end: `2026-12-${day}T${to}+08:00` }));
-const jamxEvent: Partial<Satellite> = {
-  event: { start: jamxSlots[0].start, end: jamxSlots[jamxSlots.length - 1].end },
-  slots: jamxSlots,
-  condition: 'Scheduled SSTV windows · 10–26 Dec',
-  eventNote:
-    'The schedule labels its times CST without spelling it out. We read that as China Standard Time (UTC+8), not US Central: a forum reply says Beijing time, and only then does each window open as JAMX01 rises over Shanghai. Images received on 12, 15 and 24 Dec, and the students’ recorded voice messages it also plays, heard on 22 and 24 Dec, fall inside those days’ windows read this way. The windows are passes over Shanghai, so only stations in East Asia are in range.',
-  eventBrief: 'Posted as CST, read as China time (UTC+8). Details in the satellite guide.',
-  source: 'https://community.libre.space/t/jamx01-december-2026-transmission/15740',
-};
-const sstvEvents: Record<string, Partial<Satellite>> = { 'jamx-sstv': jamxEvent };
+// Dated SSTV events, keyed by catalogue id: partial overrides spread onto the SSTV entries below (event,
+// slots, eventNote, eventBrief, condition, source). None is running now. JAMX01's December 2026 schedule
+// (removed 26 Dec 2026 after its last window) is the worked example of slots, eventNote and eventBrief:
+// see this file as of commit 69bdd59.
+const sstvEvents: Record<string, Partial<Satellite>> = {};
 export const catalog: Satellite[] = [
   {
     id: 'so50',
