@@ -66,7 +66,9 @@ const issEvent = { start: '2026-11-09T17:45:00Z', end: '2026-11-16T08:15:00Z' };
 // The first took place on 24 Dec 2026 but could not free a stuck alignment device. NASA's update of
 // 24 Dec 2026 (https://www.nasa.gov/blogs/general-blog/2026/12/24/nasa-updates-spacewalk-dates-to-replace-space-station-pump-module/,
 // seen 25 Dec) sets US spacewalk 103 for no earlier than Sunday 27 Dec at 7:30 a.m. EST (12:30 UTC), and
-// a third, US spacewalk 104, only if necessary, with no date yet. AMSAT's ANS-354 (20 Dec 2026) says the
+// a third, US spacewalk 104, only if necessary, with no date yet; NASA's "go" of 26 Dec 2026 keeps 27 Dec
+// at 7:30 a.m. EST. AMSAT's ANS-361 (27 Dec 2026) still gives NASA's earlier plan (26 Dec, maybe 29 Dec)
+// and says the radios will likely stay off for several more days. AMSAT's ANS-354 (20 Dec 2026) says the
 // ARISS radios are turned off during any EVA, but ARISS has given no times for these, so no blackout is
 // set and the notes of iss-fm and iss-aprs only warn. These are separate from the Russian spacewalk
 // above: remove the two sentences starting "NASA also plans US spacewalks" from both notes once the last
@@ -357,10 +359,16 @@ export const catalog: Satellite[] = [
     up: null,
     down: 436.95,
     tone: 'None',
-    condition: 'Event only · check schedule',
+    // First-anniversary SSTV event (one year in orbit on 28 Dec 2026), posted on 26 Dec 2026 by the
+    // operator, Orbital Space ("dubai"), on the Libre Space forum (post #128): a commemorative image
+    // from 28 Dec 06:20 UTC to 29 Dec 19:30 UTC on 436.950 MHz, Robot 36. Outside the event this entry
+    // shows no passes: once it has ended (29 Dec 2026, 19:30 UTC), remove the event line and put
+    // condition back to 'Event only · check schedule' and source back to sources.images.
+    condition: 'Scheduled · 28–29 Dec',
+    event: { start: '2026-12-28T06:20:00Z', end: '2026-12-29T19:30:00Z' },
     notes:
       'Robot 36 SSTV during announced activations; use an audio decoder. Repeater and image activity share this downlink.',
-    source: sources.images,
+    source: 'https://community.libre.space/t/qmr-kwt-2-rs95s-sstv-event/14447/128',
   },
   {
     id: 'io86-sstv',
