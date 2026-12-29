@@ -78,10 +78,22 @@ const issEvent = { start: '2026-11-09T17:45:00Z', end: '2026-11-16T08:15:00Z' };
 // above: remove the two sentences starting "NASA also plans US spacewalks" from both notes once the last
 // of these spacewalks has ended (29 Dec 2026 if spacewalk 104 goes ahead then; later if it slips).
 // Dated SSTV events, keyed by catalogue id: partial overrides spread onto the SSTV entries below (event,
-// slots, eventNote, eventBrief, condition, source). None is running now. JAMX01's December 2026 schedule
-// (removed 26 Dec 2026 after its last window) is the worked example of slots, eventNote and eventBrief:
-// see this file as of commit 69bdd59.
-const sstvEvents: Record<string, Partial<Satellite>> = {};
+// slots, eventNote, eventBrief, condition, source). JAMX01's December 2026 schedule (removed 26 Dec 2026
+// after its last window) is the worked example of slots, eventNote and eventBrief: see this file as of
+// commit 69bdd59.
+// RS18S (SakhaCube-Cholbon) first-anniversary SSTV event, "SSTV: 1 year in orbit", on the operator's
+// (YKSA) event list, https://qsl.yksa.space/events/ (seen 29 Dec 2026): 28 Dec 14:18 UTC to 30 Dec
+// 12:00 UTC. Also posted on the Libre Space forum on 28 Dec 2026 (sakhacube-cholbon-rs18s-transmissions,
+// post #156), with Robot 36 images reported there on 28 and 29 Dec. The event page gives no frequency;
+// YKSA's mission page gives 437.350 MHz, Robot 36, one image every 180 s. Outside the event RS18S shows
+// no passes: remove this block once the event has ended (30 Dec 2026, 12:00 UTC) and set sstvEvents
+// back to {}.
+const rs18Event: Partial<Satellite> = {
+  event: { start: '2026-12-28T14:18:00Z', end: '2026-12-30T12:00:00Z' },
+  condition: 'Scheduled · 28–30 Dec',
+  source: 'https://qsl.yksa.space/events/sstv-1-year-in-orbit-34/',
+};
+const sstvEvents: Record<string, Partial<Satellite>> = { rs18: rs18Event };
 export const catalog: Satellite[] = [
   {
     id: 'so50',
