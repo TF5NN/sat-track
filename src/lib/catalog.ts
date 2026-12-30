@@ -61,22 +61,16 @@ const issEvent = { start: '2026-11-09T17:45:00Z', end: '2026-11-16T08:15:00Z' };
 // issEvent's; the tests rely on it). Remove the sentences about this power-down from iss-fm's condition
 // and notes and iss-aprs's notes once ARISS's status page shows the radios back on or gives a power-up
 // time that has passed.
-// US spacewalks to replace the failed Loop B cooling pump (NASA release of 22 Dec 2026,
-// https://nasa.gov/news-release/nasa-to-cover-us-spacewalks-to-fix-thermal-issue-replace-pump-module).
-// The first took place on 24 Dec 2026 but could not free a stuck alignment device. NASA's update of
-// 24 Dec 2026 (https://www.nasa.gov/blogs/general-blog/2026/12/24/nasa-updates-spacewalk-dates-to-replace-space-station-pump-module/,
-// seen 25 Dec) sets US spacewalk 103 for no earlier than Sunday 27 Dec at 7:30 a.m. EST (12:30 UTC), and
-// a third, US spacewalk 104, only if necessary, with no date yet; NASA's "go" of 26 Dec 2026 keeps 27 Dec
-// at 7:30 a.m. EST. AMSAT's ANS-361 (27 Dec 2026) still gives NASA's earlier plan (26 Dec, maybe 29 Dec)
-// and says the radios will likely stay off for several more days. US spacewalk 103 took place on 27 Dec
-// and ended at 1:23 p.m. EST (18:23 UTC) with the spare pump installed; NASA's update of 27 Dec 2026
-// (https://www.nasa.gov/blogs/spacestation/2026/12/27/spacewalkers-successfully-install-spare-pump-module/,
-// seen 28 Dec) slates US spacewalk 104, to connect its fluid lines, for no earlier than Tuesday 29 Dec at
-// 7:30 a.m. (Eastern per NASA Watch, so 12:30 UTC). AMSAT's ANS-354 (20 Dec 2026) says the
-// ARISS radios are turned off during any EVA, but ARISS has given no times for these, so no blackout is
-// set and the notes of iss-fm and iss-aprs only warn. These are separate from the Russian spacewalk
-// above: remove the two sentences starting "NASA also plans US spacewalks" from both notes once the last
-// of these spacewalks has ended (29 Dec 2026 if spacewalk 104 goes ahead then; later if it slips).
+// US spacewalks to replace the failed Loop B cooling pump took place on 24, 27 and 29 Dec 2026. The third
+// and last, on 29 Dec from 12:06 to 18:33 UTC, finished the repair (Spaceflight Now, 29 Dec 2026,
+// https://spaceflightnow.com/2026/12/29/successful-spacewalk-complete-replacement-coolant-pump-up-and-running/),
+// so the notes of iss-fm and iss-aprs no longer warn about them (removed 30 Dec 2026). ARISS gave no
+// radio times for these, so no blackout was set.
+// ARISS SSTV Series 36, "Holidays 2026" (ARISS upcoming SSTV events, posted 23 Dec 2026, seen 30 Dec):
+// 31 Dec 2026 to 7 Jan 2027 on 437.550 MHz, Robot 36, start and end times "TBD". AMSAT-F (27 Dec)
+// says the same. Without times issEvent stays at Series 35 and no passes are listed; iss-sstv's
+// subtitle, condition and notes say Series 36 is announced. Once ARISS gives the times, set issEvent to
+// them, set iss-sstv's condition to 'Scheduled · <dates>' and drop the notes sentence about Series 36.
 // Dated SSTV events, keyed by catalogue id: partial overrides spread onto the SSTV entries below (event,
 // slots, eventNote, eventBrief, condition, source). JAMX01's December 2026 schedule (removed 26 Dec 2026
 // after its last window) is the worked example of slots, eventNote and eventBrief: see this file as of
@@ -139,7 +133,7 @@ export const catalog: Satellite[] = [
     tone: '67.0 Hz',
     condition: 'ARISS: off from 22 Dec · no power-up time given',
     notes:
-      'EVA, school contacts and other operations can interrupt the repeater. Check ARISS before a pass. ARISS’s status of 22 Dec has the repeater off for spacewalks from 22 Dec 17:20 UTC and gives no time for switching it back on. ARISS first expected it back on 24 Dec at 10:50 UTC; passes after that are listed, but expect silence until ARISS reports it on again. NASA also plans US spacewalks to repair a cooling loop: after two on 24 and 27 Dec, a third is set for no earlier than 29 Dec from 12:30 UTC. ARISS turns its radios off during spacewalks but has given no times for these, so passes on those days are still listed: expect silence around them.',
+      'EVA, school contacts and other operations can interrupt the repeater. Check ARISS before a pass. ARISS’s status of 22 Dec has the repeater off for spacewalks from 22 Dec 17:20 UTC and gives no time for switching it back on. ARISS first expected it back on 24 Dec at 10:50 UTC; passes after that are listed, but expect silence until ARISS reports it on again.',
     source: sources.iss,
   },
   {
@@ -312,24 +306,24 @@ export const catalog: Satellite[] = [
     condition: 'Testing · APRS setup required',
     blackout: issEvent,
     notes:
-      'ARISS currently lists 437.825 MHz for APRS, superseding the usual 145.825 MHz. Verify path ARISS and 1200 baud AFSK support in the HT app. Unavailable during the scheduled SSTV window. ARISS’s status of 22 Dec also has the Zvezda radio, which carries APRS, off for spacewalks from 22 Dec 17:25 UTC, with no time for switching it back on; passes are still listed, so expect silence until ARISS reports it on again. NASA also plans US spacewalks to repair a cooling loop: after two on 24 and 27 Dec, a third is set for no earlier than 29 Dec from 12:30 UTC. ARISS turns its radios off during spacewalks but has given no times for these, so expect silence around them too.',
+      'ARISS currently lists 437.825 MHz for APRS, superseding the usual 145.825 MHz. Verify path ARISS and 1200 baud AFSK support in the HT app. Unavailable during the scheduled SSTV window. ARISS’s status of 22 Dec also has the Zvezda radio, which carries APRS, off for spacewalks from 22 Dec 17:25 UTC, with no time for switching it back on; passes are still listed, so expect silence until ARISS reports it on again.',
     source: sources.iss,
   },
   {
     id: 'iss-sstv',
     amsat: 'ISS_[SSTV]',
     name: 'ISS',
-    subtitle: 'Series 35 · Space Memories',
+    subtitle: 'Series 36 · Holidays 2026',
     norad: 25544,
     access: 'listen',
     mode: 'SSTV',
     up: null,
     down: 437.55,
     tone: 'None',
-    condition: 'Scheduled · 9–16 Nov',
+    condition: 'Announced · 31 Dec–7 Jan, times TBD',
     event: issEvent,
     notes:
-      'Robot 36: 36 seconds of image, then 2 minutes off. Feed or record FM audio into an SSTV decoder. This dated event overrides older 145.800 MHz / PD120 listings.',
+      'Robot 36: 36 seconds of image, then 2 minutes off. Feed or record FM audio into an SSTV decoder. This dated event overrides older 145.800 MHz / PD120 listings. ARISS has announced Series 36 for 31 Dec to 7 Jan but has not yet given start and end times, so no passes are listed for it until it does.',
     source: sources.sstv,
   },
   {
@@ -375,19 +369,10 @@ export const catalog: Satellite[] = [
     up: null,
     down: 436.95,
     tone: 'None',
-    // First-anniversary SSTV event (one year in orbit on 28 Dec 2026), posted on 26 Dec 2026 by the
-    // operator, Orbital Space ("dubai"), on the Libre Space forum (post #128): a commemorative image
-    // from 28 Dec 06:20 UTC to 29 Dec 19:30 UTC on 436.950 MHz, Robot 36. Outside the event this entry
-    // shows no passes: once it has ended (29 Dec 2026, 19:30 UTC), remove the event line and put
-    // condition back to 'Event only · check schedule' and source back to sources.images.
-    // Pre-event tests ran from 27 Dec; reports there (posts #129, #133, #136) describe a faint signal,
-    // even on a 7-element Yagi, and the operator said it would work on the SSTV power (#131). Remove the
-    // sentence about this from the notes when the event ends.
-    condition: 'Scheduled · 28–29 Dec',
-    event: { start: '2026-12-28T06:20:00Z', end: '2026-12-29T19:30:00Z' },
+    condition: 'Event only · check schedule',
     notes:
-      'Robot 36 SSTV during announced activations; use an audio decoder. Repeater and image activity share this downlink. Reports from the pre-event tests on 27 Dec describe a faint signal, even with a Yagi, and the operator says it is working on the SSTV power.',
-    source: 'https://community.libre.space/t/qmr-kwt-2-rs95s-sstv-event/14447/128',
+      'Robot 36 SSTV during announced activations; use an audio decoder. Repeater and image activity share this downlink.',
+    source: sources.images,
   },
   {
     id: 'io86-sstv',
