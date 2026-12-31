@@ -51,7 +51,13 @@ export const sources = {
   radio:
     'https://www.verotelecom.com/Topics/How-to-Track-Satellites-with-VGC-VR-N76-VR-N7600-A-Complete-SATCOM-Guide-tp30129.html',
 };
-const issEvent = { start: '2026-11-09T17:45:00Z', end: '2026-11-16T08:15:00Z' };
+// ARISS SSTV Series 36, "Holidays 2026": from about 09:45 UTC on 31 Dec 2026 to about 16:30 UTC on 8 Jan
+// 2027, 437.550 MHz FM, Robot 36. ARISS on Mastodon, 30 Dec 2026 16:20 UTC (seen 31 Dec): the spacewalks
+// will not delay the start, and two more days of SSTV were approved, so it now ends on 8 Jan rather than
+// the 7 Jan first listed. https://mastodon.hams.social/@ARISS_Intl/117876171849206899 . The same times
+// head the Libre Space forum thread (30 Dec 2026) and Amateur Radio Daily (31 Dec 2026). The ISS APRS
+// blackout follows these dates.
+const issEvent = { start: '2026-12-31T09:45:00Z', end: '2027-01-08T16:30:00Z' };
 // ISS radios powered down for a Russian spacewalk, per ARISS "Current status of ISS stations". Status as
 // of 22 Dec 2026 (seen 24 Dec, still the latest on 28 Dec): power-down 22 Dec at 17:20 UTC (Columbus,
 // voice repeater) and 17:25 UTC (Zvezda, APRS), power-up "TBD". ARISS first gave 24 Dec 10:50 UTC
@@ -66,28 +72,52 @@ const issEvent = { start: '2026-11-09T17:45:00Z', end: '2026-11-16T08:15:00Z' };
 // https://spaceflightnow.com/2026/12/29/successful-spacewalk-complete-replacement-coolant-pump-up-and-running/),
 // so the notes of iss-fm and iss-aprs no longer warn about them (removed 30 Dec 2026). ARISS gave no
 // radio times for these, so no blackout was set.
-// ARISS SSTV Series 36, "Holidays 2026" (ARISS upcoming SSTV events, posted 23 Dec 2026, seen 30 Dec):
-// 31 Dec 2026 to 7 Jan 2027 on 437.550 MHz, Robot 36, start and end times "TBD". AMSAT-F (27 Dec)
-// says the same. Without times issEvent stays at Series 35 and no passes are listed; iss-sstv's
-// subtitle, condition and notes say Series 36 is announced. Once ARISS gives the times, set issEvent to
-// them, set iss-sstv's condition to 'Scheduled · <dates>' and drop the notes sentence about Series 36.
 // Dated SSTV events, keyed by catalogue id: partial overrides spread onto the SSTV entries below (event,
-// slots, eventNote, eventBrief, condition, source). JAMX01's December 2026 schedule (removed 26 Dec 2026
-// after its last window) is the worked example of slots, eventNote and eventBrief: see this file as of
-// commit 69bdd59.
-// RS18S (SakhaCube-Cholbon) first-anniversary SSTV event, "SSTV: 1 year in orbit", on the operator's
-// (YKSA) event list, https://qsl.yksa.space/events/ (seen 29 Dec 2026): 28 Dec 14:18 UTC to 30 Dec
-// 12:00 UTC. Also posted on the Libre Space forum on 28 Dec 2026 (sakhacube-cholbon-rs18s-transmissions,
-// post #156), with Robot 36 images reported there on 28 and 29 Dec. The event page gives no frequency;
-// YKSA's mission page gives 437.350 MHz, Robot 36, one image every 180 s. Outside the event RS18S shows
-// no passes: remove this block once the event has ended (30 Dec 2026, 12:00 UTC) and set sstvEvents
-// back to {}.
-const rs18Event: Partial<Satellite> = {
-  event: { start: '2026-12-28T14:18:00Z', end: '2026-12-30T12:00:00Z' },
-  condition: 'Scheduled · 28–30 Dec',
-  source: 'https://qsl.yksa.space/events/sstv-1-year-in-orbit-34/',
+// slots, eventNote, eventBrief, condition, source). JAMX01's schedule below is the worked example of
+// slots, eventNote and eventBrief (its December 2026 schedule, removed 26 Dec 2026, is in this file as of
+// commit 69bdd59).
+// JAMX01 SSTV schedule for 29 Dec 2026 to 30 Jan 2027, "Jing'an Dream Star (JAMX01) – December 2026 -
+// January 2027 Transmission Schedule", posted 29 Dec 2026 by BY7070SWL on the Libre Space forum (CZ-6C
+// launch thread, post #318) from the operator's WeChat article: 435.175 MHz, SSTV Robot 36; CW beacon
+// days left out. As in December, the table headings label the times CST without spelling it out. The
+// times below are as posted, read as China Standard Time (+08:00): a forum reply to the December
+// schedule said Beijing time, and only then does each window open within 70 s of JAMX01 rising over
+// Shanghai, with peak elevations within a few degrees of the posted ones (checked 31 Dec 2026 with the
+// orbital elements of 30 Dec). As US Central Time or UTC every window would be below Shanghai's horizon.
+// December's images and voice messages fell inside that schedule's windows read the same way.
+// Outside these windows JAMX01 shows no passes: remove this block once the last window has ended
+// (30 Jan 2027, 03:30 UTC) and set sstvEvents back to {}.
+const jamxSlots = (
+  [
+    ['2026-12-29', '10:06:40', '10:20:00'],
+    ['2026-12-31', '11:22:17', '11:35:37'],
+    ['2027-01-01', '11:11:55', '11:25:15'],
+    ['2027-01-01', '21:48:40', '22:02:00'],
+    ['2027-01-02', '11:03:03', '11:16:23'],
+    ['2027-01-05', '10:33:40', '10:47:00'],
+    ['2027-01-07', '10:14:42', '10:28:02'],
+    ['2027-01-09', '09:55:53', '10:09:13'],
+    ['2027-01-12', '11:01:20', '11:14:40'],
+    ['2027-01-14', '10:42:06', '10:55:26'],
+    ['2027-01-16', '10:22:58', '10:36:18'],
+    ['2027-01-19', '09:54:30', '10:07:50'],
+    ['2027-01-21', '11:09:27', '11:22:47'],
+    ['2027-01-23', '10:50:02', '11:03:22'],
+    ['2027-01-26', '10:21:07', '10:34:27'],
+    ['2027-01-28', '10:02:00', '10:15:20'],
+    ['2027-01-30', '11:17:05', '11:30:25'],
+  ] as const
+).map(([day, from, to]) => ({ start: `${day}T${from}+08:00`, end: `${day}T${to}+08:00` }));
+const jamxEvent: Partial<Satellite> = {
+  event: { start: jamxSlots[0].start, end: jamxSlots[jamxSlots.length - 1].end },
+  slots: jamxSlots,
+  condition: 'Scheduled SSTV windows · 29 Dec–30 Jan',
+  eventNote:
+    'The schedule labels its times CST without spelling it out. We read that as China Standard Time (UTC+8), not US Central: a forum reply to the operator’s December schedule said Beijing time, and only then does each window open as JAMX01 rises over Shanghai. The images and the students’ recorded voice messages heard in December fell inside that schedule’s windows read the same way. The windows are passes over Shanghai, so only stations in East Asia are in range.',
+  eventBrief: 'Posted as CST, read as China time (UTC+8). Details in the satellite guide.',
+  source: 'https://community.libre.space/t/cz-6c-launches-jamx01-by70-4-2026-08-25-03-30utc/15173/318',
 };
-const sstvEvents: Record<string, Partial<Satellite>> = { rs18: rs18Event };
+const sstvEvents: Record<string, Partial<Satellite>> = { 'jamx-sstv': jamxEvent };
 export const catalog: Satellite[] = [
   {
     id: 'so50',
@@ -320,10 +350,10 @@ export const catalog: Satellite[] = [
     up: null,
     down: 437.55,
     tone: 'None',
-    condition: 'Announced · 31 Dec–7 Jan, times TBD',
+    condition: 'Scheduled · 31 Dec–8 Jan',
     event: issEvent,
     notes:
-      'Robot 36: 36 seconds of image, then 2 minutes off. Feed or record FM audio into an SSTV decoder. This dated event overrides older 145.800 MHz / PD120 listings. ARISS has announced Series 36 for 31 Dec to 7 Jan but has not yet given start and end times, so no passes are listed for it until it does.',
+      'Robot 36: 36 seconds of image, then 2 minutes off. Feed or record FM audio into an SSTV decoder. This dated event overrides older 145.800 MHz / PD120 listings. ARISS gives the start (31 Dec, 09:45 UTC) and end (8 Jan, 16:30 UTC) as approximate, and added two days on 30 Dec.',
     source: sources.sstv,
   },
   {
