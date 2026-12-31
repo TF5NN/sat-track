@@ -37,7 +37,8 @@ Pick the `.prg` file matching your exact watch model:
 ### Button watches (Instinct 3 Solar, fēnix 6X)
 - **UP / DOWN** on Pass List: flip through upcoming passes.
 - **START / ENTER:** open Briefing (for multi-mode satellites like ISS, a mode picker pops up first for FM / APRS / SSTV). Press **START** again to enter the Live Pass screen.
-- **UP / DOWN** on Live Pass: toggle between **Live Pass** (bearing + turning arrow, filled circle within 15°) and **Sky Plot** (North up). Your choice is remembered.
+- **BACK** on the Pass List after "See passes" for one satellite: return to the full list.
+- **UP / DOWN** on Live Pass: toggle between **Live Pass** (bearing + turning arrow, filled circle within 15°) and **Sky Plot** (North up). Your choice is remembered. When the pass ends, the app returns to the Pass List.
 - **Hold MENU** on Pass List: Filters (`Good now`, `Favourites`, `ISS only`, `Everything`, `Custom`), Satellite list (star / hide / see passes; TEVEL2 grouped on one line), Buzzes on/off, Refresh data, and **Compass test**.
 
 ### Touchscreen watch (Venu Sq 2 / Venu Sq 2 Music)
@@ -46,10 +47,17 @@ Pick the `.prg` file matching your exact watch model:
 - **Hold bottom-right button:** open Menu (Filters, Satellites, Buzzes, Refresh, Compass test).
 - **Swipe right** (or short-press bottom-right button): go back.
 
+## What the filters show
+- **Good now:** FM and APRS satellites above 20° in the next 12 hours that were heard recently: at least 3 AMSAT reports in the past week, and at least half of them heard the satellite. Satellites you star are included without reports.
+- **Everything:** all satellites above 5°. The list holds the 60 soonest passes (shown as `1/60+`) and refills as passes finish.
+
 ## Buzz cues (can be turned off in Menu)
 - **Two short:** pass starts (AOS).
 - **One short:** peak elevation, or satellite moved ~30° across the sky.
 - **One long:** 1 minute left before LOS.
+
+## Changes
+- **0.1.1** (31 Dec 2026): "Everything" no longer runs out of memory and crashes. "Good now" leaves out satellites with too few reports. The app looks for a fresh GPS position instead of trusting an old one, tries a failed download again after an hour, and returns to the list when a pass ends.
 
 ## Updating or uninstalling
 
