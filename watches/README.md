@@ -51,12 +51,21 @@ Pick the `.prg` file matching your exact watch model:
 - **Good now:** FM and APRS satellites above 20° in the next 12 hours that were heard recently: at least 3 AMSAT reports in the past week, and at least half of them heard the satellite. Satellites you star are included without reports.
 - **Everything:** all satellites above 5°. The list holds the 60 soonest passes (shown as `1/60+`) and refills as passes finish.
 
+## Doppler (off by default)
+For radios that do not correct Doppler themselves. Hold **MENU** on the Pass List and choose **Doppler**:
+- **Show changes:** on or off.
+- **Radio step:** 2.5, 5, 6.25, 10, 12.5 or 25 kHz. The watch picks as few frequencies as possible that your radio can be set to.
+- **On change:** nothing, buzz (three quick pulses), beep, or both. Beep is only offered on watches that can make sounds.
+
+On the Briefing, **UP / DOWN** (or swipe) shows all the changes, timed from the start of the pass. During the pass the frequencies change by themselves, the new one lights up for a few seconds, and you see the time to the next change. Linear transponders are not included.
+
 ## Buzz cues (can be turned off in Menu)
 - **Two short:** pass starts (AOS).
 - **One short:** peak elevation, or satellite moved ~30° across the sky.
 - **One long:** 1 minute left before LOS.
 
 ## Changes
+- **0.1.2** (31 Dec 2026): Doppler frequencies. The app checks that the phone is connected before downloading, waits a few seconds first, and calculates in smaller steps so the buttons respond better.
 - **0.1.1** (31 Dec 2026): "Everything" no longer runs out of memory and crashes. "Good now" leaves out satellites with too few reports. The app looks for a fresh GPS position instead of trusting an old one, tries a failed download again after an hour, and returns to the list when a pass ends.
 
 ## Updating or uninstalling
