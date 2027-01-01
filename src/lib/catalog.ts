@@ -58,15 +58,16 @@ export const sources = {
 // head the Libre Space forum thread (30 Dec 2026) and Amateur Radio Daily (31 Dec 2026). The ISS APRS
 // blackout follows these dates.
 const issEvent = { start: '2026-12-31T09:45:00Z', end: '2027-01-08T16:30:00Z' };
-// ISS radios powered down for a Russian spacewalk, per ARISS "Current status of ISS stations". Status as
-// of 22 Dec 2026 (seen 24 Dec, still the latest on 28 Dec): power-down 22 Dec at 17:20 UTC (Columbus,
-// voice repeater) and 17:25 UTC (Zvezda, APRS), power-up "TBD". ARISS first gave 24 Dec 10:50 UTC
-// (Columbus) and 10:55 UTC (Zvezda) as the end. iss-fm had a blackout to that first end; it was removed
-// once that end had passed (25 Dec 2026), and the notes say passes since then may be silent. If ARISS
-// posts a power-up time still ahead, a blackout on iss-fm until then may be set again (iss-aprs keeps
-// issEvent's; the tests rely on it). Remove the sentences about this power-down from iss-fm's condition
-// and notes and iss-aprs's notes once ARISS's status page shows the radios back on or gives a power-up
-// time that has passed.
+// ISS radios powered down for spacewalks, per ARISS "Current status of ISS stations". Status as of 22 Dec
+// 2026 (still the page's latest on 1 Jan 2027): power-down 22 Dec at 17:20 UTC (Columbus, voice repeater)
+// and 17:25 UTC (Zvezda, APRS), power-up "TBD". AMSAT reception reports show both radios back: the daily
+// data of 30 Dec 10:50 UTC had ISS_[FM] heard 0 of 54 and ISS_[UHF_Digi] 0 of 13 over 7 days, that of
+// 31 Dec 11:05 UTC 46 of 97 and 8 of 20, so both were heard again between those times, after the last
+// spacewalk (29 Dec). The Zvezda radio has also been sending SSTV Series 36 since 31 Dec (images reported
+// on the Libre Space forum thread, 31 Dec). iss-fm's condition and notes and iss-aprs's notes say so
+// (1 Jan 2027). iss-aprs keeps issEvent's blackout; the tests rely on it. Once ARISS's status page shows
+// the radios back on, set iss-fm's condition back to 'ARISS reports repeater mode' and drop the sentences
+// about the 22 Dec power-down from both notes.
 // US spacewalks to replace the failed Loop B cooling pump took place on 24, 27 and 29 Dec 2026. The third
 // and last, on 29 Dec from 12:06 to 18:33 UTC, finished the repair (Spaceflight Now, 29 Dec 2026,
 // https://spaceflightnow.com/2026/12/29/successful-spacewalk-complete-replacement-coolant-pump-up-and-running/),
@@ -161,9 +162,9 @@ export const catalog: Satellite[] = [
     up: 145.99,
     down: 437.8,
     tone: '67.0 Hz',
-    condition: 'ARISS: off from 22 Dec · no power-up time given',
+    condition: 'AMSAT reports: heard again by 31 Dec',
     notes:
-      'EVA, school contacts and other operations can interrupt the repeater. Check ARISS before a pass. ARISS’s status of 22 Dec has the repeater off for spacewalks from 22 Dec 17:20 UTC and gives no time for switching it back on. ARISS first expected it back on 24 Dec at 10:50 UTC; passes after that are listed, but expect silence until ARISS reports it on again.',
+      'EVA, school contacts and other operations can interrupt the repeater. Check ARISS before a pass. The repeater was switched off for spacewalks on 22 Dec. ARISS’s status page still shows that power-down with no time for switching it back on, but stations reporting to AMSAT have heard it again since 30–31 Dec, after none did from 23 Dec.',
     source: sources.iss,
   },
   {
@@ -336,7 +337,7 @@ export const catalog: Satellite[] = [
     condition: 'Testing · APRS setup required',
     blackout: issEvent,
     notes:
-      'ARISS currently lists 437.825 MHz for APRS, superseding the usual 145.825 MHz. Verify path ARISS and 1200 baud AFSK support in the HT app. Unavailable during the scheduled SSTV window. ARISS’s status of 22 Dec also has the Zvezda radio, which carries APRS, off for spacewalks from 22 Dec 17:25 UTC, with no time for switching it back on; passes are still listed, so expect silence until ARISS reports it on again.',
+      'ARISS currently lists 437.825 MHz for APRS, superseding the usual 145.825 MHz. Verify path ARISS and 1200 baud AFSK support in the HT app. Unavailable during the scheduled SSTV window. The Zvezda radio, which carries APRS, was switched off for spacewalks on 22 Dec. ARISS’s status page gives no time for switching it back on, but stations reporting to AMSAT heard APRS again on 30–31 Dec, and the same radio has been sending the SSTV series since 31 Dec.',
     source: sources.iss,
   },
   {
